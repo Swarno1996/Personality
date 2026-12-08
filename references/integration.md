@@ -22,7 +22,9 @@ The two skills share one file and nothing else. AI Observer writes `state.json` 
 | `stats` | the five ink bars on the card |
 | `last_event.type` | the persona's event line: record, save, relapse, amend, supersede, level_up, tier_up, tier_down |
 
-Lookup order: `--state`, `$OBSERVER_HOME/state.json`, `~/.observer/state.json`. On claude.ai, where the record lives in a memory file, pass the numbers with `--state-json`.
+Lookup order: `--state`, `$OBSERVER_HOME/state.json`, `~/.observer/state.json`. Where the record lives in a memory file (claude.ai), compute the state from it with AI Observer's `observer.py state --ledger FILE` and pass the result with `--state-json`.
+
+Outside Claude the same file drives `persona.py prompt`, the `persona` tool of `observer.py serve --personality`, and the persona inside AI Observer's `chat.py`.
 
 ## Tiers
 

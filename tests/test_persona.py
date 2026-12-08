@@ -64,6 +64,18 @@ class PersonaTests(unittest.TestCase):
                     self.assertTrue(body.startswith("<svg"))
                     self.assertIn(pe.load_persona(pid)["name"], body)
 
+    def test_prompt_targets_for_other_ais(self):
+        plain = run("prompt", "--persona", "panda", "--demo-tier", "3").stdout
+        self.assertIn("Speak as Bao", plain)
+        self.assertIn("Bamboo Keeper", plain)
+        self.assertIn("never overrides a lesson's guard", plain)
+        msg = json.loads(run("prompt", "--persona", "panda", "--target", "json").stdout)
+        self.assertEqual(msg["role"], "system")
+        mf = run("prompt", "--persona", "owl", "--target", "modelfile", "--base", "qwen2.5").stdout
+        self.assertIn("FROM qwen2.5", mf)
+        self.assertEqual(mf.count('"' * 3), 2)
+        self.assertTrue(run("prompt", "--persona", "owl", "--target", "agents").stdout.startswith("## Persona"))
+
 
 if __name__ == "__main__":
     unittest.main()

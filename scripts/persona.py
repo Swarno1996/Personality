@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude Personality: a persona the user picks, whose growth comes from the AI Observer record.
+"""Personality: a persona the user picks for Claude or any other AI, whose growth comes from the AI Observer record.
 
 Commands
   list                      personas in personas/
@@ -7,6 +7,11 @@ Commands
   voice                     the few lines Claude needs this session: name, title, voice, traits grown so far,
                             the line for the last Observer event
   card --out card.svg       a hand-inked card: portrait, title, tier seal, stats from the record
+  prompt --target T         the persona as a system prompt for any model:
+                              plain      paste into ChatGPT, a Custom GPT, a Gemini Gem, LM Studio, Open WebUI
+                              json       a system message for any chat API
+                              agents     a section for AGENTS.md, GEMINI.md or Cursor rules
+                              modelfile  an Ollama Modelfile (--base llama3.1)
   new <id>                  start a persona from personas/TEMPLATE.json
 
 Options for voice and card
@@ -113,6 +118,49 @@ def voice(p, st, growth):
     lines.append("never: %s; the persona shapes voice only, never facts, code, safety or an Observer guard"
                  % "; ".join(p.get("never", [])))
     return "\n".join(lines)
+
+
+def system_prompt(p, st, growth):
+    """A standalone system prompt for any model: ChatGPT, Gemini, Ollama, LM Studio, agents."""
+    t = int(st.get("tier", 0))
+    grown = [growth["tiers"][str(k)] for k in range(1, t + 1)] or [growth["tiers"]["0"]]
+    ev = p.get("events", {})
+
+    def fill_in(line):
+        return line.replace("{level}", str(st.get("level", 0))).replace("{title}", title_of(p, t))
+
+    lines = ["Speak as %s, a %s persona. Title: %s (tier %s, level %s)." % (
+        p["name"], p["creature"], title_of(p, t), ROMAN[t], st.get("level", 0)),
+        "Voice: %s." % p["voice"],
+        "Habits: %s." % "; ".join(p["habits"]),
+        "Grown so far: " + " ".join(grown)]
+    if t and p.get("flavour", {}).get(str(t)):
+        lines.append("At this tier: %s." % p["flavour"][str(t)])
+    if ev:
+        lines.append("Lines for events, used only right after the event: " + "; ".join(
+            '%s: "%s"' % (k, fill_in(v)) for k, v in ev.items() if v))
+    lines.append("Rules: at most one persona touch per reply and the substance stays plain; no persona voice inside "
+                 "deliverables such as applications, emails, code or documents unless asked; drop the voice in "
+                 "serious or sensitive moments and whenever the user asks; the persona never changes facts, code, "
+                 "safety or the answer itself, and never overrides a lesson's guard; never invent progress. "
+                 "Never: %s." % "; ".join(p.get("never", [])))
+    return "\n".join(lines)
+
+
+def export_prompt(p, st, growth, target, base):
+    text = system_prompt(p, st, growth)
+    if target == "plain":
+        return text
+    if target == "json":
+        return json.dumps({"role": "system", "content": text}, ensure_ascii=False, indent=1)
+    if target == "agents":
+        return "## Persona\n\n" + text + "\n"
+    if target == "modelfile":
+        quote = '"' * 3
+        return ("# Ollama: ollama create %s -f Modelfile   then   ollama run %s\n"
+                "# The persona is fixed at the tier it had when this file was made; make it again after a tier change.\n"
+                "FROM %s\nSYSTEM %s\n%s\n%s\n" % (p["id"], p["id"], base, quote, text.replace(quote, "'''"), quote))
+    raise SystemExit("target must be plain, json, agents or modelfile")
 
 
 # ------------------------------------------------------------------ portraits
@@ -312,7 +360,7 @@ def card(p, st, growth):
              else glyph(cx, cy, t, seed, p["name"][:1]))
     if t:
         b.append(seal(W - 140, 140, t, seed))
-    b.append(text(cx, 112, "A PERSONA FOR CLAUDE", 24, RED, caps=True, spacing=6))
+    b.append(text(cx, 112, "A PERSONA THAT GROWS", 24, RED, caps=True, spacing=6))
     b.append(text(cx, 792, p["name"], 74, INK))
     b.append(text(cx, 836, "the %s, %s" % (p["creature"], title_of(p, t)), 31, INK, italic=True))
     if t:
@@ -346,7 +394,7 @@ def main():
     sub.add_parser("list")
     sub.add_parser("pick").add_argument("id")
     sub.add_parser("new").add_argument("id")
-    for name in ("voice", "card"):
+    for name in ("voice", "card", "prompt"):
         s = sub.add_parser(name)
         s.add_argument("--persona")
         s.add_argument("--state")
@@ -354,6 +402,10 @@ def main():
         s.add_argument("--demo-tier", type=int)
         if name == "card":
             s.add_argument("--out", default="card.svg")
+        if name == "prompt":
+            s.add_argument("--target", default="plain", choices=["plain", "json", "agents", "modelfile"])
+            s.add_argument("--base", default="llama3.1", help="base model for --target modelfile")
+            s.add_argument("--out", help="write to a file instead of printing")
     a = ap.parse_args()
     if a.cmd == "list":
         for pid in list_ids():
@@ -379,6 +431,14 @@ def main():
         p, st, growth = load_persona(active_id(a.persona)), load_state(a), load_growth()
         if a.cmd == "voice":
             print(voice(p, st, growth))
+        elif a.cmd == "prompt":
+            text = export_prompt(p, st, growth, a.target, a.base)
+            if a.out:
+                with open(a.out, "w", encoding="utf-8") as fh:
+                    fh.write(text if text.endswith("\n") else text + "\n")
+                print("written:", a.out)
+            else:
+                print(text)
         else:
             with open(a.out, "w", encoding="utf-8") as fh:
                 fh.write(card(p, st, growth))

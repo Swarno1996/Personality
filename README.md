@@ -5,12 +5,12 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a2018?style=flat" alt="MIT" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.0.0-9a2a1c?style=flat" alt="Version 1.0.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.1.0-9a2a1c?style=flat" alt="Version 1.1.0" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/python-standard%20library-2a2018?style=flat" alt="Standard library Python" />
 </p>
 
-**Personality** is a Claude skill that gives Claude a persona you choose, a panda, an owl or one you write, and lets it grow from a real record. The record comes from the [AI Observer](https://github.com/Swarno1996/-AI-Observer) skill: every mistake Claude learns from, every time a lesson stops a repeat, every time one fails. The persona's title, traits and card follow that record and nothing else.
+**Personality** gives your AI a persona you choose, a panda, an owl or one you write, and lets it grow from a real record. It is a Claude skill, and it exports the same persona for ChatGPT, Gemini, Ollama, LM Studio and coding agents. The record comes from the [AI Observer](https://github.com/Swarno1996/-AI-Observer) skill: every mistake the model learns from, every time a lesson stops a repeat, every time one fails. The persona's title, traits and card follow that record and nothing else.
 
 The cards above use example numbers. A real card says so at the bottom: every number from the AI Observer record.
 
@@ -25,7 +25,7 @@ The cards above use example numbers. A real card says so at the bottom: every nu
 | IV | states the scope it assumed from your patterns, so you can correct it in one word | Grove Elder | Lantern Keeper |
 | V | the fewest words for routine work; detail only where a lesson fired | Mountain Sage | Elder Owl |
 
-Traits are shared by every persona and stack. They change how Claude works with you, never what is true: no trait overrides an AI Observer guard, and the persona never touches facts, code or safety. The persona also falls back: tiers need discipline as well as experience, so relapses can take a title away, and the persona says so in its own words.
+Traits are shared by every persona and stack. They change how the model works with you, never what is true: no trait overrides an AI Observer guard, and the persona never touches facts, code or safety. The persona also falls back: tiers need discipline as well as experience, so relapses can take a title away, and the persona says so in its own words.
 
 <p align="center">
   <img src="assets/owl-growth.jpg" alt="Two hand-inked cards of Wick the tawny owl on a branch with a hanging lantern: at tier I the lantern glows faintly; at tier IV Wick is a Lantern Keeper with a laurel and a brighter lantern" width="66%" />
@@ -35,7 +35,7 @@ The portraits grow too: Bao's bamboo gains a leaf for each tier, Wick's lantern 
 
 ## Cost
 
-Claude keeps the persona for a chat from one command, `persona.py voice`, which prints six short lines (about 170 tokens at tier II, 250 at tier V): name, title, voice, habits, traits grown so far, and a line for the last Observer event. The persona files and the art are never read into the chat. A card costs nothing until you ask to see it.
+In Claude, the persona for a chat comes from one command, `persona.py voice`, which prints six short lines (about 170 tokens at tier II, 250 at tier V): name, title, voice, habits, traits grown so far, and a line for the last Observer event. The persona files and the art are never read into the chat. A card costs nothing until you ask to see it.
 
 ```
 PERSONA Bao, giant panda | Climber (level 4, tier II)
@@ -54,7 +54,23 @@ python3 personality/scripts/persona.py pick panda
 python3 personality/scripts/persona.py card --out card.svg
 ```
 
-Then add the folder as a skill, next to AI Observer; the skill itself is named `personality`. It reads `~/.observer/state.json` (or `$OBSERVER_HOME/state.json`, or `--state`); on claude.ai pass the numbers with `--state-json`. The contract between the two skills is one file: [`references/integration.md`](references/integration.md).
+For Claude, add the folder as a skill next to AI Observer; the skill itself is named `personality`. It reads `~/.observer/state.json` (or `$OBSERVER_HOME/state.json`, or `--state`); on claude.ai pass the numbers with `--state-json`. The contract between the two skills is one file: [`references/integration.md`](references/integration.md).
+
+## With other AI tools
+
+`persona.py prompt` writes the persona as a system prompt any model can take, at the tier the record gives it:
+
+| Tool | Command | Where it goes |
+|---|---|---|
+| ChatGPT, a Custom GPT, a Gemini Gem, Open WebUI, LM Studio | `persona.py prompt` | custom instructions or the system prompt field |
+| Ollama | `persona.py prompt --target modelfile --base llama3.1 --out Modelfile` | `ollama create bao -f Modelfile`, then `ollama run bao` |
+| Any chat API | `persona.py prompt --target json` | the first message of the conversation |
+| Codex, Cursor, Gemini CLI and other agents | `persona.py prompt --target agents` | a section of `AGENTS.md`, `GEMINI.md` or the rules file |
+
+A pasted prompt or a Modelfile holds the tier it had when you made it; make it again after a tier change. To let the persona grow live outside Claude, run it hand in hand with AI Observer:
+
+- `observer.py serve --personality /path/to/personality` adds a `persona` tool to the Observer's MCP server, for any MCP host (Cursor, LM Studio, ChatGPT developer mode over HTTP).
+- `chat.py --model llama3.1 --personality /path/to/personality` (in AI Observer) chats with Ollama or any OpenAI compatible API; the persona sits in the system prompt and is rebuilt whenever the level or tier changes.
 
 ## Your own persona
 
