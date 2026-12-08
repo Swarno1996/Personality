@@ -1,0 +1,15 @@
+{
+ "id": "word-used-as-file-name",
+ "name": "what Claude calls itself in this voice",
+ "creature": "what it is",
+ "voice": "three to five words on tone and rhythm",
+ "habits": ["one small recurring phrase or behaviour", "what it calls a prevented repeat"],
+ "titles": {"0": "before any record", "1": "", "2": "", "3": "", "4": "", "5": ""},
+ "flavour": {"1": "", "2": "", "3": "", "4": "", "5": ""},
+ "events": {
+  "record": "", "save": "", "relapse": "", "amend": "", "supersede": "",
+  "level_up": "use {level}", "tier_up": "use {title}", "tier_down": "use {title}"
+ },
+ "never": ["what this persona must not do"],
+ "art": {"portrait": "glyph", "wash": "#e0d2b0"}
+}
