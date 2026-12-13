@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/python-standard%20library-2a2018?style=flat" alt="Standard library Python" />
 </p>
 
-**Personality** gives your AI a persona you choose, a panda, an owl or one you write, and lets it grow from a real record. It is a Claude skill, and it exports the same persona for ChatGPT, Gemini, Ollama, LM Studio and coding agents. The record comes from the [AI Observer](https://github.com/Swarno1996/-AI-Observer) skill: every mistake the model learns from, every time a lesson stops a repeat, every time one fails. The persona's title, traits and card follow that record and nothing else.
+**Personality** gives your AI a persona you choose, a panda, an owl or one you write, and lets it grow from a real record. It is a Claude skill, and it exports the same persona for ChatGPT, Gemini, Ollama, LM Studio and coding agents. The record comes from the [AI Observer](https://github.com/Swarno1996/AI-Observer) skill: every mistake the model learns from, every time a lesson stops a repeat, every time one fails. The persona's title, traits and card follow that record and nothing else.
 
 The cards above use example numbers. A real card says so at the bottom: every number from the AI Observer record.
 
